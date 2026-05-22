@@ -7,9 +7,24 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\PatientProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', function (Request $request) {
+    if (! $request->user()) {
+        return redirect()->route('login');
+    }
+
+    if (! $request->user()->hasVerifiedEmail()) {
+        return redirect()->route('verification.notice');
+    }
+
+    if (! (bool) $request->session()->get('two_factor_confirmed', false)) {
+        return redirect()->route('two-factor.show');
+    }
+
+    return redirect()->route('patient.profile.edit');
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');

@@ -15,7 +15,7 @@ class EnsureTwoFactorIsConfirmed
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->session()->boolean('two_factor_confirmed')) {
+        if (! (bool) $request->session()->get('two_factor_confirmed', false)) {
             return redirect()->route('two-factor.show');
         }
 

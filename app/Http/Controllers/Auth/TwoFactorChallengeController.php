@@ -13,7 +13,7 @@ class TwoFactorChallengeController extends Controller
 {
     public function show(): View|RedirectResponse
     {
-        if (session()->boolean('two_factor_confirmed')) {
+        if ((bool) session()->get('two_factor_confirmed', false)) {
             return redirect()->route('patient.profile.edit');
         }
 
